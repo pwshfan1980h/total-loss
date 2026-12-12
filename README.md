@@ -1,10 +1,14 @@
-# Total Loss! • Midnight Run
+# Total Loss! • Black Rain
 
 [**Play Total Loss!**](https://pwshfan1980h.github.io/total-loss/)
 
 A six-block, controller-driven arcade game built with Phaser 4.3.0. Click inside the game for sound, connect a gamepad and press a button. Use the D-pad to choose a monster and LB or RB to revisit unlocked blocks.
 
-The title screen shows Summit over the harbor. Press A to open monster selection and A again to play. Move the pointer to reveal fullscreen and sound controls in the lower right. Escape exits fullscreen. The game runs at its original speed with environmental audio and effects only.
+The title opens high above the city with Summit on the roof. Press A to open monster selection and A again to play. Move the pointer to reveal the music, sound and fullscreen controls in the lower right. Escape exits fullscreen.
+
+Press **R3** or click the music note to switch the score on or off. This setting is saved in your browser. The speaker button mutes everything, including the effects.
+
+The three instrumental tracks were generated with ElevenLabs. *Above the City* plays on the title and selection screens. *Pier Pressure* covers South Shore and *Eleven Fifty-Nine* takes over in Midtown. Each block starts on a different phrase. The music dips during hits, collapses and aircraft warnings.
 
 | Control | Action |
 | --- | --- |
@@ -14,6 +18,7 @@ The title screen shows Summit over the harbor. Press A to open monster selection
 | X or RT | Punch or grab a nearby drop. Hold to repeat |
 | Down + X | Hit passing cars, street fixtures or a roof |
 | Y | Roar |
+| R3 (press the right stick) | Toggle music |
 | Start | Pause or resume |
 | B or Back | Return to monster selection |
 
