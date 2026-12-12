@@ -15,6 +15,10 @@ A six-block, controller-driven arcade game built with Phaser 4.3.0. Click inside
 | Start | Pause or resume |
 | B or Back | Return to monster selection |
 
+## Breaking a building
+
+Each floor has a left room and a right room. Punch once to crack a room and again to break it open. Hold the right stick to aim at another floor, or move to the opposite side to reach the other column. The bars above each side show how many more rooms you need to break. Both bars must empty before the building falls.
+
 ## GitHub Pages
 
 Keep index.html, game.js, phaser.min.js, phaser-license.txt, .nojekyll and the assets folder together at the root of the publishing branch. Commit the extracted files, including the contents of assets. No build step or external CDN is required.
