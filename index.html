@@ -1,0 +1,27 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Total Loss! • Black Rain</title>
+<meta name="description" content="Take a giant monster on a six-block midnight run. An arcade city brawler for a game controller.">
+<link rel="icon" href="data:,">
+<script>
+function loadFailed(){
+ document.getElementById('loadstate').textContent='Could not load the game. Check your connection.';
+ document.getElementById('retry').hidden=false
+}
+</script>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;background:#05090c;color:#c9d8d7;font:12px "SFMono-Regular",Consolas,monospace}main{width:min(100vw,calc((100svh - 146px)*1.77778),1800px);min-width:min(100vw,560px)}#screen{width:100%;aspect-ratio:16/9;background:#09161c}canvas{display:block;width:100%!important;height:100%!important;image-rendering:pixelated}header,nav,footer{display:flex;align-items:center}header,footer{justify-content:space-between;padding:0 3px;gap:8px}header{height:43px;color:#88a6ad;font-size:11px;letter-spacing:1.3px}#status{color:#d0d7cf;font-weight:700}#status:before{content:' ';display:inline-block;background:#fe763f;width:6px;height:6px;margin-right:8px;vertical-align:middle}nav{margin-top:9px;gap:5px}button{color:#ccd3d4;background:#101b20;border:0;border-bottom:2px solid #1e3039;font-weight:700;font-size:12px;letter-spacing:1.3px;padding:9px;cursor:pointer;flex:1;font-family:inherit}button:hover{background:#18313c}button.on{border-color:#ffa15a;color:#ffd19d;background:linear-gradient(0deg,#39261d,#121717)}button small{font-weight:400;font-size:10px;letter-spacing:.9px;display:block;color:#90a8a9;margin-top:3px}#play{align-self:stretch;background:#f19851;color:#081011;font-weight:bold}#play:disabled{background:#131b1c;color:#ecac70;border:1px solid #3f3530;cursor:default;font-size:11px}footer{font-size:11px;color:#93a9b0;min-height:34px;line-height:1.6}#tools button{background:transparent;font-size:10px;letter-spacing:1px;border:0;color:#9cb4ba}#tools button:hover{color:white}#device{white-space:nowrap;color:#caa37f}
+@media(max-width:800px){button,header,footer,#play:disabled{font-size:10px;letter-spacing:0}button small,#tools button{font-size:9px;letter-spacing:0}#tools button{padding:3px}button{padding:5px 2px}}
+#switch{color:#d5e9e9;white-space:pre}#switch button{padding:4px 10px;background:none;color:#ff995d}#switch button:disabled{color:#38505a;cursor:default}#status,#tools{white-space:nowrap}
+ @media(max-width:850px){#status{display:none}header{justify-content:center}#device{display:none}}
+ button:focus-visible{outline:2px solid #ffd090}button{cursor:pointer}button:disabled{cursor:default}
+ @media(max-width:1000px){#device{display:none}footer{font-size:10px}#status{letter-spacing:0}}
+ #screen{position:relative}#loader{position:absolute;inset:0;display:grid;place-content:center;text-align:center;background:radial-gradient(ellipse at bottom,#113043,#05090e 74%);color:#fff}
+ #loader strong{font:1000 clamp(28px,6vw,90px)/1 'Arial Black',sans-serif;letter-spacing:-.06em;transform:skewX(-8deg)}
+ #loader b{color:#ff6237}#loader progress{display:block;width:100%;height:5px;margin:20px 0;accent-color:#fc7545}
+ #loadstate{color:#c7dce5;letter-spacing:.08em}#retry{margin-top:15px}#loader[hidden]{display:none}
+ </style></head><body><main><header><span id="status">TOTAL LOSS!  /  BLACK RAIN</span><div id="switch" hidden><button id="prev" aria-label="Previous block">◀</button><span id="block"></span><button id="next" aria-label="Next block">▶</button></div><div id="tools"><button id="replay">SKIP INTRO</button><button id="audio">SOUND ON</button><button id="full">FULLSCREEN</button></div></header>
+<div id="screen"><div id="loader"><strong>TOTAL LOSS<b>!</b></strong><progress id="meter" aria-label="Loading game"></progress><span role="status" id="loadstate">LOADING MIDNIGHT RUN</span><button id="retry" hidden onclick="location.reload()">TRY AGAIN</button><noscript>Enable JavaScript to play.</noscript></div></div>
+<nav id="select"><button>GIANT APE<small>SUMMIT</small></button><button>GIANT LIZARD<small>REACH BLOCK 02</small></button><button>GIANT WOLVERINE<small>CLEAR MISSION GROUP 1</small></button><button id="play" disabled>CONNECT CONTROLLER</button></nav>
+<footer><span id="tips">Loading Moonlight Pier…</span><span id="device"></span></footer></main>
+<script src="./phaser.min.js?v=4.3.0" defer onerror="loadFailed()"></script>
+<script src="./game.js?v=2361bc6f87" defer onerror="loadFailed()"></script>
+</body></html>
