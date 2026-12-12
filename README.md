@@ -4,6 +4,8 @@
 
 A six-block, controller-driven arcade game built with Phaser 4.3.0. Click inside the game for sound, connect a gamepad and press a button. Use the D-pad to choose a monster and LB or RB to revisit unlocked blocks.
 
+Choose **Fullscreen** to fill the display at 16∶9. Press Escape to exit. The normal link starts at 100% speed. [Start at 85% speed](https://pwshfan1980h.github.io/total-loss/?speed=85) to compare the slower pace. Click the speed button or press the right stick to switch at any point. Music, the intro and the results clock stay at normal speed. Gameplay times below use the game clock.
+
 | Control | Action |
 | --- | --- |
 | Left stick or D-pad | Walk, climb near an edge, release by pushing away |
@@ -12,6 +14,7 @@ A six-block, controller-driven arcade game built with Phaser 4.3.0. Click inside
 | X or RT | Punch or grab a nearby drop. Hold to repeat |
 | Down + X | Hit passing cars, street fixtures or a roof |
 | Y | Roar |
+| R3 (press the right stick) | Switch between 100% and 85% speed |
 | Start | Pause or resume |
 | B or Back | Return to monster selection |
 
@@ -30,10 +33,10 @@ Bring down every building while you still have health. Each bonus is worth $30,0
 | Bad Penny | 84 | Fast climbing and claw strikes | Finish all three South Shore blocks |
 
 - Food, money and live electrical parts can drop into reach. Let go of X or RT near a red bolt. A bite restores up to 22 health when the food reaches your mouth.
-- Watch the helicopter's aim, move clear of the burst and hit it when the **OPEN** cue appears. Redline dives, Mirage sweeps, and Goliath takes the most hits.
+- Helicopters commit to a hover point on each pass. Dodge when the target appears, then close in for the **OPEN** cue. Redline dives, Mirage sweeps, and Goliath takes the most hits.
 - Only one major aircraft can challenge you at a time. Rialto Row and Crown Square open with a jet. The other blocks open with a helicopter.
 - Flashing arrows announce each of up to five jet passes per block. An escaping jet leaves 12–16 seconds before the next warning. Face the incoming jet and time a punch to knock it down.
-- Taking out either major aircraft gives you 24 seconds clear of both on that block. Drones stay active, project cones of light and carry small health bars.
+- Taking out either major aircraft gives you 24 seconds clear of both on that block. Drones stay active and move between hover points. They can be outrun by all three monsters.
 - Continue to the next block to carry your remaining health percentage across monster changes. After **Lights Out**, press A to retry that block with full health. Reopening the page keeps your unlocks, stars and best scores and starts a fresh run.
 
 ## GitHub Pages

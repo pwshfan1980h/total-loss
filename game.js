@@ -982,14 +982,14 @@ function init(level=1){
  actor.aim=target(actor,0,0);city();life();planes();drops=[];startNight();
 }
 function murmur(){actor.roar=1;sfx('claw')}
-function advance(dt,k){
+function advance(dt,k,elapsed){
  sceneT+=dt;gameT+=dt;duck=max(0,duck-dt);
  if(roundEnd){news+=dt;return}
  if(knockout){knockout+=dt;actor.roar=max(0,actor.roar-dt);actor.hurt=0;shake=0;return}
  if(!menu){
  for(let b of blocks)b.ping=max(0,b.ping-dt);
  chain=max(0,chain-dt);bonusTime=max(0,bonusTime-dt);
- if(blocks.some(b=>!b.fall))runTime+=dt;
+ if(blocks.some(b=>!b.fall))runTime+=elapsed;
  if(stage===2&&gameT>=.32&&gameT-dt<.32)sfx('horn');
  if([2,4,5].includes(stage)&&(gameT%12)<dt)sfx('train');
  }
@@ -1224,6 +1224,13 @@ function enter(a,state,duration){
  a.phase=state;a.clock=a.period=duration;
  a.fromX=a.x;a.fromY=a.y;
 }
+// Pick a world-space destination once per pass. The monster can run underneath.
+function flightPlan(a,side){
+ const offset=[146,172,151][a.kind];
+ if(actor.x+offset*side<46||actor.x+offset*side>466)side=-side;
+ a.side=side;a.hoverX=clamp(actor.x+side*offset,46,466);
+ a.hoverY=clamp(actor.y-[81,88,76][a.kind],53,171)
+}
 function chase(a,x,y,dt,speed){
  let nx=clamp(x-a.x,-speed*dt,speed*dt);
  a.x+=nx;a.y+=clamp(y-a.y,-speed*.76*dt,speed*.76*dt);
@@ -1302,26 +1309,24 @@ function updateHelicopter(dt){
  return
  }
  if(!blocks.some(b=>!b.fall)){shots=[];a.y-=dt*180;return}
- const m=actor,alt=clamp(m.y-60,53,179);
+ const m=actor;
  if(a.phase==='waiting'){
  if(a.clock>0)return;
- enter(a,'arrival',1.85);soundAt('rotor',.44,256,1)
+ flightPlan(a,a.side);enter(a,'arrival',2.1);soundAt('rotor',.44,256,1)
  }
  let f=clamp(1-a.clock/a.period,0,1);
  if(a.phase==='arrival'){
- let dest=clamp(m.x+a.side*114,54,458);
- a.x=mix(a.fromX,dest,smooth(f));a.y=mix(72,alt-13,smooth(f));
+ let dest=a.hoverX;
+ a.x=mix(a.fromX,dest,smooth(f));a.y=mix(72,a.hoverY,smooth(f));
  a.vx=-a.side*100*(1-f);
  if(a.clock<=0)enter(a,'track',.75)
  }else if(a.phase==='track'){
- let offset=[94,124,84][a.kind];
- if(!a.stun)chase(a,clamp(m.x+a.side*offset,43,469),alt-13+sin(gameT*3)*6,dt,134);
+ if(!a.stun)chase(a,a.hoverX,a.hoverY+sin(gameT*3)*4,dt,29);
  if(a.clock<=0){
  a.tx=m.x;a.ty=m.y-40;enter(a,'lock',a.wind);soundAt('alarm',.33,a.x,1.08-a.kind*.085)
  }
  }else if(a.phase==='lock'){
- if(f<.50){a.tx=m.x;a.ty=m.y-40}
- if(!a.stun)chase(a,clamp(a.tx+a.side*[89,102,74][a.kind],42,470),clamp(a.ty-25,48,173),dt,74);
+ if(!a.stun)chase(a,a.hoverX,a.hoverY,dt,19);
  if(a.clock<=0){
  a.fired=0;enter(a,'burst',a.burst);soundAt('volley',.36,a.x,1.1/a.burst)
  }
@@ -1330,19 +1335,19 @@ function updateHelicopter(dt){
  let dy=a.kind===0?sin(f*PI)*21:a.kind===1?-12*f:cos(f*8)*4;
  if(!a.stun)chase(a,clamp(a.fromX+dx,39,473),a.fromY+dy,dt,116);
  while(a.fired<a.count&&f>=a.fired/a.count)volley(a);
- if(a.clock<=0)enter(a,'open',a.gap)
+ if(a.clock<=0)enter(a,'open',a.gap+.32)
  }else if(a.phase==='open'){
  // Each pass ends with an opening at street or climbing height.
- if(!a.stun&&f<.52)chase(a,clamp(a.tx+a.side*[54,45,62][a.kind],33,479),clamp(a.ty-7,48,198),dt,116);
+ if(!a.stun&&f<.54)chase(a,clamp(a.fromX-a.side*[28,0,21][a.kind],43,469),clamp(a.ty-13,56,193),dt,64);
  a.vx*=.9;
  if(a.clock<=0){
- a.lap++;a.side=m.x<98?1:m.x>414?-1:-a.side;
- enter(a,'circle',a.kind===0?1.08:1.65);soundAt('rotor',.23,a.x,.95+a.kind*.07)
+ a.lap++;flightPlan(a,-a.side);
+ enter(a,'circle',max(a.kind===0?1.35:1.8,abs(a.hoverX-a.x)/185));soundAt('rotor',.23,a.x,.95+a.kind*.07)
  }
  }else if(a.phase==='circle'){
- let dest=clamp(m.x+a.side*111,42,470);
+ let dest=a.hoverX;
  a.x=mix(a.fromX,dest,smooth(f));
- a.y=max(46,mix(a.fromY,alt,smooth(f))-sin(f*PI)*(a.kind===2?36:76));
+ a.y=max(46,mix(a.fromY,a.hoverY,smooth(f))-sin(f*PI)*(a.kind===2?36:76));
  a.vx=(dest-a.fromX)*6*f*(1-f)/a.period;
  if(a.clock<=0)enter(a,'track',.87)
  }
@@ -1510,18 +1515,34 @@ function pressure(dt){
  let side=m.x>256?-1:1;
  if(rival?.hp>0&&rival.phase!=='waiting')side=rival.x>m.x?-1:1;
  if(drones.length)side=-drones[0].side;
- drones.push({x:side>0?531:-19,y:103,side,age:0,hp:4,cool:2.5,flash:0,hurt:0,tx:m.x,ty:m.y});
+ drones.push({x:side>0?531:-19,y:103,side,age:0,planIn:0,leg:0,hp:4,cool:2.5,flash:0,hurt:0,tx:m.x,ty:m.y});
  nextDrone=stage>3?10:13
  }
  for(let d of drones){
  d.age+=dt;d.cool-=dt;d.flash=max(0,d.flash-dt);d.hurt=max(0,d.hurt-dt);
- let tx=clamp(m.x+d.side*(61+sin(d.age)*14),21,491),ty=clamp(m.y-66+12*cos(d.age*2.9),64,183);
- if(rival?.hp>0&&abs(tx-rival.x)<68&&abs(ty-rival.y)<36)ty=max(43,rival.y-56);
- d.x+=clamp(tx-d.x,-dt*92,dt*92);d.y+=clamp(ty-d.y,-dt*71,dt*71);
- if(d.cool>.44){d.tx=m.x+sin(d.age*4)*7;d.ty=m.y-31}
+ // Reposition in short legs, then coast. No continuous correction against player input.
+ d.planIn-=dt;
+ if(d.planIn<=0){
+ d.planIn=1.75+.25*sin(d.age*1.6);d.leg++;
+ let offset=104+14*sin(d.leg*1.9);
+ if(m.x+d.side*offset<22||m.x+d.side*offset>490)d.side*=-1;
+ d.gx=clamp(m.x+d.side*offset,22,490);
+ d.gy=clamp(m.y-77+10*cos(d.leg*2),58,179);
+ if(rival?.hp>0&&abs(d.gx-rival.x)<68&&abs(d.gy-rival.y)<42)d.gy=max(43,rival.y-56);
+ for(let other of drones)if(d!==other&&abs(d.gx-other.gx)<49&&abs(d.gy-other.gy)<38){
+ d.gx=clamp(d.gx+d.side*51,22,490);d.gy=max(43,d.gy-42)
+ }
+ }
+ const dx=d.gx-d.x,dy=d.gy+5*cos(d.age*2.6)-d.y;
+ const glide=min(1,dt*2.6,dt*61/max(.01,hypot(dx,dy)));
+ d.x+=dx*glide;d.y+=dy*glide;
+ if(d.cool>.72){
+ d.tx+=clamp(m.x-d.tx,-dt*70,dt*70);
+ d.ty+=clamp(m.y-31-d.ty,-dt*54,dt*54)
+ }
  if(d.cool<=0){
- if(hypot(d.tx-d.x,d.ty-d.y)<119){
- shots.push({x:d.x,y:d.y+6,endX:d.tx,endY:d.ty,age:0,travel:.22,tint:'#5dfaff',damage:3});
+ if(hypot(d.tx-d.x,d.ty-d.y)<147){
+ shots.push({x:d.x,y:d.y+6,endX:d.tx,endY:d.ty,age:0,travel:.3,tint:'#5dfaff',damage:3});
  d.flash=.14;soundAt('droneping',.17,d.x,1.21)
  }
  d.cool=2.68
@@ -1558,12 +1579,14 @@ function airHit(q,x,y){
 }
 function drawAir(){
  for(let d of drones){
- let alert=d.cool<.44||d.flash>0;
- let g=c.createLinearGradient(d.x,d.y+7,d.tx,d.ty);
+ let alert=(d.cool<.72&&hypot(d.tx-d.x,d.ty-d.y)<147)||d.flash>0;
+ let reach=min(1,153/max(.01,hypot(d.tx-d.x,d.ty-d.y)));
+ let beamX=mix(d.x,d.tx,reach),beamY=mix(d.y,d.ty,reach);
+ let g=c.createLinearGradient(d.x,d.y+7,beamX,beamY);
  g.addColorStop(0,alert?'#fc62558f':'#9af9ffa6');g.addColorStop(1,alert?'#fc474220':'#80f6ff19');
  let a=atan2(d.ty-d.y,d.tx-d.x),dx=-sin(a)*19,dy=cos(a)*19;
- poly(g,d.x-2,d.y+7,d.tx-dx,d.ty-dy,d.tx+dx,d.ty+dy,d.x+2,d.y+7);
- glow(d.tx,d.ty,21,alert?red:cyan,.24);
+ poly(g,d.x-2,d.y+7,beamX-dx,beamY-dy,beamX+dx,beamY+dy,d.x+2,d.y+7);
+ glow(beamX,beamY,21,alert?red:cyan,.24);
  local(d.x,d.y+(d.hurt?sin(d.hurt*25)*3:0),sin(d.age*4)*.09,()=>{
  if(d.x>actor.x)c.scale(-1,1);
  c.drawImage(art.air,328,720,598,490,-11,-9,22,18);
@@ -2081,6 +2104,8 @@ function ui(){
  el('replay').textContent=intro?'SKIP INTRO':'REPLAY INTRO';el('replay').hidden=!menu;
  el('audio').textContent=silent?'SOUND OFF':'SOUND ON';
  el('tips').textContent=intro?'Click for sound   /   A to skip':menu?(pad?'D-pad  Monster    •    LB / RB  Block    •    A  Play':'Select a monster to preview    •    Connect a controller and press a button to play'):'Left stick  Move / climb   •   Right stick  Aim   •   A  Jump   •   X / RT  Punch / eat   •   ↓ X  Smash   •   Y  Roar   •   Back  Menu';
+ el('padHint').hidden=!menu||intro;
+ el('padHint').textContent=!pad?'CONNECT CONTROLLER':('◀  MONSTER  ▶     LB / RB  BLOCK     '+(locked?choices[selected].querySelector('small').textContent:'A  PLAY'));
  el('device').textContent=pad?'PAD 01':'CONTROLLER REQUIRED'
 }
 function choose(i){stopCues();intro=false;filmTime=0;selected=(i+3)%3;init(nextLevel);ui()}
@@ -2096,7 +2121,25 @@ choices.forEach((b,i)=>b.onclick=()=>{listen();if(ready&&menu)choose(i);b.blur()
 el('play').onclick=()=>{listen();if(!pad)return;if(menu||roundEnd||knockout)play();else{paused=!paused;unplugged=false;ui()}el('play').blur()};
 el('audio').onclick=()=>{listen();silent=!silent;ui();el('audio').blur()};
 el('replay').onclick=()=>{listen();if(!ready||!menu)return;if(intro)choose(0);else{choose(0);intro=true;filmTime=0;ui()}};
-el('full').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen();el('full').blur()};
+let gameplayRate=new URLSearchParams(location.search).get('speed')==='85'?.85:1,paceTimeout;
+function showPace(announce){
+ const slow=gameplayRate<1;
+ el('pace').textContent=slow?'SPEED 85%':'SPEED 100%';
+ el('pace').setAttribute('aria-pressed',String(slow));
+ if(!announce)return;
+ const note=el('paceNote');
+ note.textContent=el('pace').textContent+'   •   R3 TO SWITCH';
+ note.hidden=false;clearTimeout(paceTimeout);
+ paceTimeout=setTimeout(()=>note.hidden=true,1800)
+}
+function togglePace(){gameplayRate=gameplayRate===1?.85:1;showPace(true)}
+showPace(false);
+el('pace').onclick=()=>{togglePace();el('pace').blur()};
+document.addEventListener('fullscreenchange',()=>{
+ el('full').textContent=document.fullscreenElement?'EXIT FULLSCREEN':'FULLSCREEN';
+ if(document.fullscreenElement)showPace(true)
+});
+el('full').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else el("screen").requestFullscreen();el('full').blur()};
 document.addEventListener('pointerdown',listen);
 function disconnect(){held={};pad=null;if(!menu&&!roundEnd&&!knockout){paused=true;unplugged=true}ui()}
 window.addEventListener('gamepaddisconnected',e=>{if(e.gamepad.index===pad?.index)disconnect()});
@@ -2108,9 +2151,10 @@ function input(){
  if(!g)return {};
  if(!pad){pad=g;held={};ui()}
  let b=n=>!!g.buttons[n]?.pressed,x=g.axes[0]||0,y=g.axes[1]||0,rx=g.axes[2]||0,ry=g.axes[3]||0,rightStick=hypot(rx,ry)>.32;
- let k={left:b(14)||x<-.39,right:b(15)||x>.39,up:b(12)||y<-.39,down:b(13)||y>.39,focus:b(6)||rightStick,ax:rightStick?rx:(b(15)?1:b(14)?-1:x),ay:rightStick?ry:(b(12)?-1:b(13)?1:y),attack:b(2)||b(7),jump:b(0),roar:b(3),prior:b(4),next:b(5),ok:b(0),pause:b(9),back:b(8)||b(1)};
+ let k={left:b(14)||x<-.39,right:b(15)||x>.39,up:b(12)||y<-.39,down:b(13)||y>.39,focus:b(6)||rightStick,ax:rightStick?rx:(b(15)?1:b(14)?-1:x),ay:rightStick?ry:(b(12)?-1:b(13)?1:y),attack:b(2)||b(7),jump:b(0),roar:b(3),prior:b(4),next:b(5),ok:b(0),pace:b(11),pause:b(9),back:b(8)||b(1)};
  let tap=name=>k[name]&&!held[name];
  if((!audioCtx||audioCtx.state==='suspended')&&g.buttons.some(o=>o.pressed))listen();
+ if(tap('pace'))togglePace();
  if(intro){if(tap('ok')||tap('pause'))choose(0)}
  else if(menu){
  if(tap('prior')||tap('next'))shiftBlock(tap('next')?1:-1);
@@ -2124,6 +2168,8 @@ function input(){
  else if(tap('back'))play();else if(tap('pause')){paused=!paused;ui()}
  let out={...k,jump:!held.ok&&gameT>0&&tap('jump'),roar:tap('roar')};held=k;return out
 }
+// Scale the active simulation only. Input, presentation and audio use real time.
+
 function advanceScene(dt,k){
  if(intro){
  let last=filmTime;filmTime+=dt;sceneT+=dt;
@@ -2133,7 +2179,7 @@ function advanceScene(dt,k){
  if(last<5.53&&filmTime>=5.53){sfx('punch');sfx('fall')}
  if(last<6.25&&filmTime>=6.25)sfx('cup');
  if(filmTime>=8.5)choose(0)
- }else advance(dt,k)
+ }else advance(menu||roundEnd||knockout?dt:dt*gameplayRate,k,dt)
 }
 class Block extends Phaser.Scene{
  create(){

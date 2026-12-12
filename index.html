@@ -18,10 +18,16 @@ function loadFailed(){
  #loader strong{font:1000 clamp(28px,6vw,90px)/1 'Arial Black',sans-serif;letter-spacing:-.06em;transform:skewX(-8deg)}
  #loader b{color:#ff6237}#loader progress{display:block;width:100%;height:5px;margin:20px 0;accent-color:#fc7545}
  #loadstate{color:#c7dce5;letter-spacing:.08em}#retry{margin-top:15px}#loader[hidden]{display:none}
- </style></head><body><main><header><span id="status">TOTAL LOSS!  /  BLACK RAIN</span><div id="switch" hidden><button id="prev" aria-label="Previous block">◀</button><span id="block"></span><button id="next" aria-label="Next block">▶</button></div><div id="tools"><button id="replay">SKIP INTRO</button><button id="audio">SOUND ON</button><button id="full">FULLSCREEN</button></div></header>
-<div id="screen"><div id="loader"><strong>TOTAL LOSS<b>!</b></strong><progress id="meter" aria-label="Loading game"></progress><span role="status" id="loadstate">LOADING MIDNIGHT RUN</span><button id="retry" hidden onclick="location.reload()">TRY AGAIN</button><noscript>Enable JavaScript to play.</noscript></div></div>
+ #screen:fullscreen{width:100vw;height:100vh;background:#020507}
+ #screen:fullscreen canvas{position:absolute;inset:0;margin:auto;width:min(100vw,177.77778vh)!important;height:min(100vh,56.25vw)!important}
+ #padHint{display:none}#screen:fullscreen #padHint:not([hidden]){display:block;top:auto;bottom:4%;white-space:pre}#paceNote,#padHint{position:absolute;z-index:3;left:50%;top:78%;transform:translateX(-50%);padding:8px 14px;background:#071017ed;color:#fff0cf;border-left:3px solid #fc8847;white-space:nowrap;font-weight:bold;font-size:clamp(10px,1.2vw,20px);letter-spacing:1px;pointer-events:none}
+ #tools #pace[aria-pressed=true]{color:#ffae65}
+ @media(max-width:1100px){#status{display:none}header{justify-content:space-around}}
+ @media(max-width:665px){header{flex-direction:column;justify-content:center;height:55px;gap:2px}}
+ </style></head><body><main><header><span id="status">TOTAL LOSS!  /  BLACK RAIN</span><div id="switch" hidden><button id="prev" aria-label="Previous block">◀</button><span id="block"></span><button id="next" aria-label="Next block">▶</button></div><div id="tools"><button id="replay">SKIP INTRO</button><button id="audio">SOUND ON</button><button id="pace" title="Click or press R3 to switch speed" aria-pressed="false">100%</button><button id="full">FULLSCREEN</button></div></header>
+<div id="screen"><span id="padHint" hidden></span><span id="paceNote" role="status" hidden></span><div id="loader"><strong>TOTAL LOSS<b>!</b></strong><progress id="meter" aria-label="Loading game"></progress><span role="status" id="loadstate">LOADING MIDNIGHT RUN</span><button id="retry" hidden onclick="location.reload()">TRY AGAIN</button><noscript>Enable JavaScript to play.</noscript></div></div>
 <nav id="select"><button>GIANT APE<small>SUMMIT</small></button><button>GIANT LIZARD<small>REACH BLOCK 02</small></button><button>GIANT WOLVERINE<small>CLEAR MISSION GROUP 1</small></button><button id="play" disabled>CONNECT CONTROLLER</button></nav>
 <footer><span id="tips">Loading Moonlight Pier…</span><span id="device"></span></footer></main>
 <script src="./phaser.min.js?v=4.3.0" defer onerror="loadFailed()"></script>
-<script src="./game.js?v=a1a81584e8" defer onerror="loadFailed()"></script>
+<script src="./game.js?v=f47a1d2558" defer onerror="loadFailed()"></script>
 </body></html>
