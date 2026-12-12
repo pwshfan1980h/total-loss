@@ -31,7 +31,9 @@ Bring down every building while you still have health. Each bonus is worth $30,0
 
 - Food, money and live electrical parts can drop into reach. Let go of X or RT near a red bolt. A bite restores up to 22 health when the food reaches your mouth.
 - Watch the helicopter's aim, move clear of the burst and hit it when the **OPEN** cue appears. Redline dives, Mirage sweeps, and Goliath takes the most hits.
-- Drones project cones of light and carry small health bars. Watch for flashing arrows before each of up to five jet passes.
+- Only one major aircraft can challenge you at a time. Rialto Row and Crown Square open with a jet. The other blocks open with a helicopter.
+- Flashing arrows announce each of up to five jet passes per block. An escaping jet leaves 12–16 seconds before the next warning. Face the incoming jet and time a punch to knock it down.
+- Taking out either major aircraft gives you 24 seconds clear of both on that block. Drones stay active, project cones of light and carry small health bars.
 - Continue to the next block to carry your remaining health percentage across monster changes. After **Lights Out**, press A to retry that block with full health. Reopening the page keeps your unlocks, stars and best scores and starts a fresh run.
 
 ## GitHub Pages

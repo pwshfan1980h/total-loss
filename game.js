@@ -1210,10 +1210,15 @@ function encounter(){
  Object.assign(actor,{hp:hero.hp,trail:hero.hp,hurt:0,guard:0});
  knockout=0;shots=[];splashes=[];rival=null;
  if(menu)return;
+ if(stage===3||stage===6)queueAir('jet',4.5);
+ else launchHelicopter(stage===1?5.5:3.4)
+}
+function launchHelicopter(wait){
+ helicopterSent=true;
  let kind=[0,0,1,0,2,1,2][stage],spec=rivals[kind],side=stage%2===0?-1:1;
  let full=spec.hp+(stage>2?2:0)+(stage===6?3:0);
  rival={...spec,kind,hp:full,full,trail:full,x:side>0?575:-63,y:72,side,dir:-side,vx:0,
- phase:'waiting',clock:stage===1?5.5:3.4,lap:0,fired:0,stun:0,hurt:0,fall:0,spin:0,parts:[]}
+ phase:'waiting',clock:wait,lap:0,fired:0,stun:0,hurt:0,fall:0,spin:0,parts:[]}
 }
 function enter(a,state,duration){
  a.phase=state;a.clock=a.period=duration;
@@ -1250,6 +1255,7 @@ function strikeRival(a,x,y){
  if(!a.hp){
  dropItem('meal',a.x,a.y,.6);eventAt('flyer',a.x,a.y);score+=35000;shots=[];shake=6;
  a.fall=.001;enter(a,'wreck',2.4);
+ airBreak();
  burst(a.x,a.y,'spark',44);burst(a.x,a.y,'steel',36);
  soundAt('breakaway',.65,a.x,.94);soundAt('cavein',.46,a.x,1.18,.3);
  popup(clamp(a.x-37,5,425),max(84,a.y-18),'+35000');
@@ -1264,6 +1270,20 @@ function volley(a){
  shots.push({x,y,endX,endY,age:0,travel:clamp(hypot(x-endX,y-endY)/610,.075,.34),tint:a.tint,damage:a.damage})
 }
 function patrol(dt){
+ updateHelicopter(dt);
+ if(roundEnd||menu||knockout)return;
+ // Drone pulses travel even while the helicopter is gone or breaking up.
+ const m=actor;
+ for(let s of shots){
+ s.age+=dt;
+ let f=min(1,s.age/s.travel),px=mix(s.x,s.endX,f),py=mix(s.y,s.endY,f);
+ if(hypot((px-m.x)/21,(py-(m.y-39))/36)<1){
+ hurtMonster(px,py,s.damage);s.age=s.travel
+ }else if(f===1)burst(px,py,'spark',2,.37)
+ }
+ shots=shots.filter(s=>s.age<s.travel)
+}
+function updateHelicopter(dt){
  actor.hurt=max(0,actor.hurt-dt);actor.guard=max(0,actor.guard-dt);
  if(actor.hurt<.08)actor.trail=max(actor.hp,actor.trail-dt*31);
  for(let s of splashes)s.age+=dt;
@@ -1328,14 +1348,7 @@ function patrol(dt){
  }
  let look=a.phase==='burst'?a.tx:m.x;
  if(abs(look-a.x)>8)a.dir=look>a.x?1:-1;
- for(let s of shots){
- s.age+=dt;
- let f=min(1,s.age/s.travel),px=mix(s.x,s.endX,f),py=mix(s.y,s.endY,f);
- if(hypot((px-m.x)/21,(py-(m.y-39))/36)<1){
- hurtMonster(px,py,s.damage);s.age=s.travel
- }else if(f===1)burst(px,py,'spark',2,.37)
- }
- shots=shots.filter(s=>s.age<s.travel)
+
 }
 function gauge(x,y,w,h,ratio,delay,color,steps){
  rect(x-1,y-1,w+2,h+2,'#050b14');rect(x,y,w,h,'#29313e');
@@ -1436,9 +1449,29 @@ function combatFX(){
  });c.restore()
  }
 }
-let drones=[],jet=null,passes=0,nextPass=0,nextDrone=0,lifeRatio=1,carryLevel=0;
+let drones=[],jet=null,passes=0,nextDrone=0,lifeRatio=1,carryLevel=0;
+// One major aircraft at a time, including the inbound warning.
+const airCooldown=24,passLimit=5;
+let pendingAir=null,helicopterSent=false;
+function queueAir(type,delay){
+ pendingAir=type==='jet'&&passes>=passLimit?null:{type,delay}
+}
+function airBreak(){
+ queueAir(helicopterSent?'jet':'heli',airCooldown)
+}
+function scheduleAir(dt){
+ if(!pendingAir||jet||rival?.hp)return;
+ pendingAir.delay-=dt;
+ if(pendingAir.delay>0||rival)return;
+ const kind=pendingAir.type;pendingAir=null;
+ if(kind==='heli'){launchHelicopter(0);return}
+ const dir=(passes+stage)%2?1:-1;
+ jet={dir,x:dir>0?-63:575,y:clamp(actor.y-41,60,201),warn:1.52,hit:false};
+ soundAt('alarm',.16,dir>0?16:496,1.44)
+}
 function startNight(){
- encounter();drones=[];jet=null;passes=0;nextPass=stage===1?12:8.8;nextDrone=stage===1?9:5;
+ pendingAir=null;helicopterSent=false;drones=[];jet=null;passes=0;nextDrone=stage===1?9:5;
+ encounter();
  if(carryLevel===stage)actor.hp=actor.trail=max(1,R(cast[selected].hp*lifeRatio));
  for(let [i,b] of blocks.entries()){
  let tile=b.tiles[(i+stage)%2][b.rows-2];tile.item='meal';
@@ -1471,8 +1504,8 @@ function roomItem(b,t){
 function pressure(dt){
  if(menu||roundEnd||knockout)return;
  const m=actor;
- if(!blocks.some(b=>!b.fall)){jet=null;drones=[];shots=[];return}
- nextDrone-=dt;nextPass-=dt;
+ if(!blocks.some(b=>!b.fall)){pendingAir=null;jet=null;drones=[];shots=[];return}
+ nextDrone-=dt;scheduleAir(dt);
  if(nextDrone<=0&&drones.length<(stage>3?2:1)){
  let side=m.x>256?-1:1;
  if(rival?.hp>0&&rival.phase!=='waiting')side=rival.x>m.x?-1:1;
@@ -1494,12 +1527,6 @@ function pressure(dt){
  d.cool=2.68
  }
  }
- if(!jet&&passes<5&&nextPass<=0){
- if(rival&&['lock','burst'].includes(rival.phase))return;
- let dir=(passes+stage)%2?1:-1;
- jet={dir,x:dir>0?-63:575,y:clamp(m.y-41,60,201),warn:1.52,hit:false};
- soundAt('alarm',.16,dir>0?16:496,1.44)
- }
  if(!jet)return;
  let j=jet;
  if(j.warn>0){
@@ -1508,7 +1535,12 @@ function pressure(dt){
  }else{
  j.x+=j.dir*dt*(352+stage*15);
  if(!j.hit&&abs(j.x-m.x)<38&&abs(j.y-(m.y-39))<32){hurtMonster(m.x,j.y,9);j.hit=true}
- if(j.x>585||j.x< -73){jet=null;nextPass=stage>3?5.3:6.45}
+ if(j.x>585||j.x< -73){
+ jet=null;
+ const delay=12+4*rand();
+ if(passes<passLimit)queueAir('jet',delay);
+ else if(!helicopterSent)queueAir('heli',delay)
+ }
  }
 }
 function airTarget(x,y){
@@ -1520,7 +1552,7 @@ function airTarget(x,y){
 }
 function airHit(q,x,y){
  if(q===rival){strikeRival(q,x,y);return}
- if(q===jet){jet=null;score+=12500;nextPass=6;burst(x,y,'steel',30);soundAt('breakaway',.37,x,1.28);return}
+ if(q===jet){jet=null;score+=12500;airBreak();popup(clamp(x-20,6,458),max(y-18,55),'+12500');burst(x,y,'steel',30);soundAt('breakaway',.37,x,1.28);return}
  q.hp=max(0,q.hp-cast[selected].attack);q.hurt=.21;
  if(!q.hp){drones=drones.filter(d=>d!==q);score+=4500;dropItem('meal',q.x,q.y,.36);burst(x,y,'steel',10);soundAt('panel',.43,x,1.4)}
 }
@@ -1563,7 +1595,7 @@ function jetCue(){
  });
  c.restore();
  let u=d>0?26:486;rect(u-19,y+13,38,10,'#240615eb');
- lettering('JET '+(passes+1)+'/5',u,y+20,6.6,white,800,'monospace','center')
+ lettering('JET '+(passes+1)+'/'+passLimit,u,y+20,6.6,white,800,'monospace','center')
 }
 
 let drops=[];
