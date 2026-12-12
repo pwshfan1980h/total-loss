@@ -2,9 +2,13 @@
 
 [**Play Total Loss!**](https://pwshfan1980h.github.io/total-loss/)
 
-A six-block, controller-driven arcade game built with Phaser 4.3.0. Click inside the game for sound, connect a gamepad and press a button. Use the D-pad to choose a monster and LB or RB to revisit unlocked blocks.
+A six-block, controller-driven arcade game built with Phaser 4.3.0. Press any key or controller button to turn the opening newspaper. Click inside the game for sound if needed. The title screen and game use a connected controller.
 
-The title opens high above the city with Summit on the roof. Press A to open monster selection and A again to play. Move the pointer to reveal the music, sound and fullscreen controls in the lower right. Escape exits fullscreen.
+Press A at the rooftop title to open monster select. Use the D-pad to read each monster's story and LB or RB to revisit unlocked blocks. Press A to play. The first time, the field guide shows an animated climbing and punching example. Use LB or RB to turn the page and A to start.
+
+Press X at monster select or while paused to reopen the field guide. Press Y on an unlocked monster at select for a revive drill. You can repeat the drill with A or leave with B. Drills leave your saved progress and carried health alone.
+
+Move the pointer to reveal the music, sound and fullscreen controls. Escape exits fullscreen.
 
 Press **R3** or click the music note to switch the score on or off. This setting is saved in your browser. The speaker button mutes everything, including the effects.
 
@@ -14,13 +18,21 @@ The three instrumental tracks were generated with ElevenLabs. *Above the City* p
 | --- | --- |
 | Left stick or D-pad | Walk, climb near an edge, release by pushing away |
 | Right stick or LT + left stick | Aim while holding position |
-| A | Skip, play, jump or continue |
+| A | Play, jump, continue or retry |
 | X or RT | Punch or grab a nearby drop. Hold to repeat |
 | Down + X | Hit passing cars, street fixtures or a roof |
 | Y | Roar |
 | R3 (press the right stick) | Toggle music |
 | Start | Pause or resume |
 | B or Back | Return to monster selection |
+
+## Five seconds to get back up
+
+At zero health, the monster falls to the street. When the arrows appear, enter them in order with the D-pad or left stick. A wrong direction resets the sequence while the clock keeps running. The first rescue takes four directions, the second takes five, and later rescues in the same block take six. Pause or disconnect the controller to freeze the clock.
+
+A successful rescue returns you to the fight with 35% health, rounded to the nearest point, and two seconds of protection. Your score and the damage to the block stay intact.
+
+After five seconds the cage drops and both bolts lock. On **Game Over**, press A to restart the same block at full health or B to go to monster select. Best scores, stars and unlocks are kept.
 
 ## Breaking a building
 
@@ -43,7 +55,7 @@ Bring down every building while you still have health. Each bonus is worth $30,0
 - Only one major aircraft can challenge you at a time. Rialto Row and Crown Square open with a jet. The other blocks open with a helicopter.
 - Flashing arrows announce each of up to five jet passes per block. An escaping jet leaves 12–16 seconds before the next warning. Face the incoming jet and time a punch to knock it down.
 - Taking out either major aircraft gives you 24 seconds clear of both on that block. Drones stay active and move between hover points. They can be outrun by all three monsters.
-- Continue to the next block to carry your remaining health percentage across monster changes. After **Lights Out**, press A to retry that block with full health. Reopening the page keeps your unlocks, stars and best scores and starts a fresh run.
+- Continue to the next block to carry your remaining health percentage across monster changes. Reopening the page keeps your unlocks, stars and best scores and starts a fresh run.
 
 ## GitHub Pages
 
