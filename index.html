@@ -8,26 +8,22 @@ function loadFailed(){
 }
 </script>
 <style>
-*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;background:#05090c;color:#c9d8d7;font:12px "SFMono-Regular",Consolas,monospace}main{width:min(100vw,calc((100svh - 146px)*1.77778),1800px);min-width:min(100vw,560px)}#screen{width:100%;aspect-ratio:16/9;background:#09161c}canvas{display:block;width:100%!important;height:100%!important;image-rendering:pixelated}header,nav,footer{display:flex;align-items:center}header,footer{justify-content:space-between;padding:0 3px;gap:8px}header{height:43px;color:#88a6ad;font-size:11px;letter-spacing:1.3px}#status{color:#d0d7cf;font-weight:700}#status:before{content:' ';display:inline-block;background:#fe763f;width:6px;height:6px;margin-right:8px;vertical-align:middle}nav{margin-top:9px;gap:5px}button{color:#ccd3d4;background:#101b20;border:0;border-bottom:2px solid #1e3039;font-weight:700;font-size:12px;letter-spacing:1.3px;padding:9px;cursor:pointer;flex:1;font-family:inherit}button:hover{background:#18313c}button.on{border-color:#ffa15a;color:#ffd19d;background:linear-gradient(0deg,#39261d,#121717)}button small{font-weight:400;font-size:10px;letter-spacing:.9px;display:block;color:#90a8a9;margin-top:3px}#play{align-self:stretch;background:#f19851;color:#081011;font-weight:bold}#play:disabled{background:#131b1c;color:#ecac70;border:1px solid #3f3530;cursor:default;font-size:11px}footer{font-size:11px;color:#93a9b0;min-height:34px;line-height:1.6}#tools button{background:transparent;font-size:10px;letter-spacing:1px;border:0;color:#9cb4ba}#tools button:hover{color:white}#device{white-space:nowrap;color:#caa37f}
-@media(max-width:800px){button,header,footer,#play:disabled{font-size:10px;letter-spacing:0}button small,#tools button{font-size:9px;letter-spacing:0}#tools button{padding:3px}button{padding:5px 2px}}
-#switch{color:#d5e9e9;white-space:pre}#switch button{padding:4px 10px;background:none;color:#ff995d}#switch button:disabled{color:#38505a;cursor:default}#status,#tools{white-space:nowrap}
- @media(max-width:850px){#status{display:none}header{justify-content:center}#device{display:none}}
- button:focus-visible{outline:2px solid #ffd090}button{cursor:pointer}button:disabled{cursor:default}
- @media(max-width:1000px){#device{display:none}footer{font-size:10px}#status{letter-spacing:0}}
- #screen{position:relative}#loader{position:absolute;inset:0;display:grid;place-content:center;text-align:center;background:radial-gradient(ellipse at bottom,#113043,#05090e 74%);color:#fff}
- #loader strong{font:1000 clamp(28px,6vw,90px)/1 'Arial Black',sans-serif;letter-spacing:-.06em;transform:skewX(-8deg)}
- #loader b{color:#ff6237}#loader progress{display:block;width:100%;height:5px;margin:20px 0;accent-color:#fc7545}
- #loadstate{color:#c7dce5;letter-spacing:.08em}#retry{margin-top:15px}#loader[hidden]{display:none}
- #screen:fullscreen{width:100vw;height:100vh;background:#020507}
- #screen:fullscreen canvas{position:absolute;inset:0;margin:auto;width:min(100vw,177.77778vh)!important;height:min(100vh,56.25vw)!important}
- #padHint{display:none}#screen:fullscreen #padHint:not([hidden]){display:block;top:auto;bottom:4%;white-space:pre}#paceNote,#padHint{position:absolute;z-index:3;left:50%;top:78%;transform:translateX(-50%);padding:8px 14px;background:#071017ed;color:#fff0cf;border-left:3px solid #fc8847;white-space:nowrap;font-weight:bold;font-size:clamp(10px,1.2vw,20px);letter-spacing:1px;pointer-events:none}
- #tools #pace[aria-pressed=true]{color:#ffae65}
- @media(max-width:1100px){#status{display:none}header{justify-content:space-around}}
- @media(max-width:665px){header{flex-direction:column;justify-content:center;height:55px;gap:2px}}
- </style></head><body><main><header><span id="status">TOTAL LOSS!  /  BLACK RAIN</span><div id="switch" hidden><button id="prev" aria-label="Previous block">◀</button><span id="block"></span><button id="next" aria-label="Next block">▶</button></div><div id="tools"><button id="replay">SKIP INTRO</button><button id="audio">SOUND ON</button><button id="pace" title="Click or press R3 to switch speed" aria-pressed="false">100%</button><button id="full">FULLSCREEN</button></div></header>
-<div id="screen"><span id="padHint" hidden></span><span id="paceNote" role="status" hidden></span><div id="loader"><strong>TOTAL LOSS<b>!</b></strong><progress id="meter" aria-label="Loading game"></progress><span role="status" id="loadstate">LOADING MIDNIGHT RUN</span><button id="retry" hidden onclick="location.reload()">TRY AGAIN</button><noscript>Enable JavaScript to play.</noscript></div></div>
-<nav id="select"><button>GIANT APE<small>SUMMIT</small></button><button>GIANT LIZARD<small>REACH BLOCK 02</small></button><button>GIANT WOLVERINE<small>CLEAR MISSION GROUP 1</small></button><button id="play" disabled>CONNECT CONTROLLER</button></nav>
-<footer><span id="tips">Loading Moonlight Pier…</span><span id="device"></span></footer></main>
-<script src="./phaser.min.js?v=4.3.0" defer onerror="loadFailed()"></script>
-<script src="./game.js?v=f47a1d2558" defer onerror="loadFailed()"></script>
+*{box-sizing:border-box}body{margin:0;background:#02040a;overflow:hidden;color:#eddaca;font:bold 13px monospace;user-select:none}
+#screen{width:100vw;height:100dvh;display:grid;place-items:center;position:relative;cursor:none}
+#screen.awake{cursor:auto}
+canvas{display:block;position:absolute;width:min(100vw,177.77778dvh)!important;height:min(100dvh,56.25vw)!important;image-rendering:auto}
+#tools{position:absolute;bottom:9px;right:10px;display:flex;gap:4px;opacity:0;transition:opacity .18s;pointer-events:none;z-index:3}
+.awake #tools,#tools:focus-within{opacity:1;pointer-events:auto}
+button{border:0;color:#fff5d9;background:#050a10bd;padding:8px;cursor:pointer;font:700 11px monospace}
+button:hover,button:focus-visible{color:#ffae58}
+svg{display:block;height:18px;width:18px;fill:none;stroke:currentColor;stroke-width:2}
+.muted svg .waves{display:none}button:not(.muted) svg .cross{display:none}
+#loader{position:absolute;z-index:4;text-align:center}#loader strong{display:block;font:1000 italic 7vw "Arial Black",sans-serif;letter-spacing:-.065em}#loader b{color:#ff682e}
+#meter{display:block;width:100%;height:5px;margin:16px auto;accent-color:#fb7332}#retry{margin:10px auto}
+</style></head><body><main id="screen" aria-label="Total Loss arcade game">
+<div id="loader"><strong>TOTAL LOSS<b>!</b></strong><progress id="meter" aria-label="Loading game"></progress><span id="loadstate" role="status">LOADING MIDNIGHT RUN</span><button hidden id="retry" onclick="location.reload()">TRY AGAIN</button><noscript>Enable JavaScript to play.</noscript></div>
+<span id="status" hidden></span>
+<div id="tools"><button id="replay">SKIP</button><button id="audio" aria-label="Mute sound"><svg viewBox="0 0 24 24"><path d="M2 9H6L11 5V19L6 15H2Z"/><path class="waves" d="M14 8Q18 12 14 16 M17 5Q24 12 17 19"/><path class="cross" d="M15 8L23 16M23 8L15 16"/></svg></button><button id="full" aria-label="Fullscreen"><svg viewBox="0 0 24 24"><path d="M3 9V3H9M15 3H21V9M3 15V21H9M15 21H21V15"/></svg></button></div>
+</main><script src="./phaser.min.js?v=4.3.0" defer onerror="loadFailed()"></script>
+<script src="./game.js?v=aacb09a354" defer onerror="loadFailed()"></script>
 </body></html>

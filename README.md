@@ -4,7 +4,7 @@
 
 A six-block, controller-driven arcade game built with Phaser 4.3.0. Click inside the game for sound, connect a gamepad and press a button. Use the D-pad to choose a monster and LB or RB to revisit unlocked blocks.
 
-Choose **Fullscreen** to fill the display at 16∶9. Press Escape to exit. The normal link starts at 100% speed. [Start at 85% speed](https://pwshfan1980h.github.io/total-loss/?speed=85) to compare the slower pace. Click the speed button or press the right stick to switch at any point. Music, the intro and the results clock stay at normal speed. Gameplay times below use the game clock.
+The title screen shows Summit over the harbor. Press A to open monster selection and A again to play. Move the pointer to reveal fullscreen and sound controls in the lower right. Escape exits fullscreen. The game runs at its original speed with environmental audio and effects only.
 
 | Control | Action |
 | --- | --- |
@@ -14,13 +14,14 @@ Choose **Fullscreen** to fill the display at 16∶9. Press Escape to exit. The n
 | X or RT | Punch or grab a nearby drop. Hold to repeat |
 | Down + X | Hit passing cars, street fixtures or a roof |
 | Y | Roar |
-| R3 (press the right stick) | Switch between 100% and 85% speed |
 | Start | Pause or resume |
 | B or Back | Return to monster selection |
 
 ## Breaking a building
 
 Each floor has a left room and a right room. Punch once to crack a room and again to break it open. Hold the right stick to aim at another floor, or move to the opposite side to reach the other column. The bars above each side show how many more rooms you need to break. Both bars must empty before the building falls.
+
+When the building starts shaking, you have 1.5 seconds to escape. You can keep climbing during the warning. Jump away from the wall or leap to the next roof before the countdown expires. Staying attached or standing on the failing roof triggers a panic fall. The farther you fall, the more health the landing costs.
 
 Bring down every building while you still have health. Each bonus is worth $30,000 and a star. You can finish a block with aircraft still in the sky.
 
